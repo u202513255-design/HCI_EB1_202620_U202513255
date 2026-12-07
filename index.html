@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ruta Verde</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app-stage">
+    <div class="device-shell" id="device-shell">
+      <!-- Barra de estado móvil realista -->
+      <div class="status-bar">
+        <span class="status-time" id="clock-time">9:41</span>
+        <div class="dynamic-island" aria-hidden="true"></div>
+        <div class="status-icons" aria-hidden="true">
+          <span>5G</span>
+          <span class="battery-icon"><i></i></span>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           VISTA 1: CHOFER (Pablo - Chofer)
+           ========================================================= -->
+      <section id="view-chofer" class="app-screen active" aria-label="Vista Chofer">
+        <header class="app-header">
+          <div class="header-left">
+            <div class="avatar-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="8" r="4"></circle>
+                <path d="M5 20c1.5-4 12.5-4 14 0"></path>
+              </svg>
+            </div>
+            <div>
+              <h1 class="app-title">Pablo - Chofer</h1>
+              <span class="live-badge"><i class="dot-online"></i> En servicio • Bus RV-12</span>
+            </div>
+          </div>
+
+          <button class="role-pill" onclick="openSheet('sheet-perfiles')" aria-label="Cambiar perfil de usuario">
+            <span>Chofer</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M6 9l6 6 6-6"/>
+            </svg>
+          </button>
+        </header>
+
+        <div class="screen-scroll">
+          <!-- Telemetría de Cámara IA -->
+          <div class="card card-telemetry">
+            <div class="row-between">
+              <span class="chip-ia">🎥 Cámara IA • Aforo en vivo</span>
+              <span class="aforo-text"><strong id="aforo-val">18</strong>/30 pasajeros</span>
+            </div>
+
+            <div class="telemetry-grid">
+              <div class="t-box">
+                <small>Ingresos</small>
+                <strong class="c-green" id="ingresos-val">+24</strong>
+              </div>
+              <div class="t-box">
+                <small>Salidas</small>
+                <strong class="c-blue" id="salidas-val">-6</strong>
+              </div>
+              <div class="t-box">
+                <small>Parada</small>
+                <strong id="parada-val">P-03</strong>
+              </div>
+            </div>
+
+            <div class="telemetry-controls">
+              <div class="manual-group">
+                <button class="btn-mini" onclick="cambiarAforo(1)">+1 Subida</button>
+                <button class="btn-mini" onclick="cambiarAforo(-1)">-1 Bajada</button>
+              </div>
+              <button class="btn-celeste-sm" onclick="openSheet('sheet-solicitudes')">
+                Solicitudes (<span id="badge-req">3</span>)
+              </button>
+            </div>
+          </div>
+
+          <!-- Mapa 1: Ruta Prevista -->
+          <div class="card">
+            <div class="row-between">
+              <h2 class="card-title">Ruta Prevista:</h2>
+              <span class="pill-info" id="tramo-label">Tramo 2/4 • Fluido</span>
+            </div>
+
+            <div class="map-box">
+              <svg viewBox="0 0 300 132" class="map-svg" aria-label="Mapa de Ruta Prevista">
+                <rect x="0" y="0" width="300" height="132" fill="#E8F5E9" />
+                <rect x="10" y="10" width="84" height="42" rx="8" fill="#C8E6C9" />
+                <rect x="114" y="10" width="108" height="42" rx="8" fill="#C8E6C9" />
+                <rect x="10" y="66" width="72" height="56" rx="8" fill="#C8E6C9" />
+                <rect x="156" y="66" width="134" height="56" rx="8" fill="#C8E6C9" />
+
+                <!-- Pista en S -->
+                <path d="M 34 118 L 34 28 L 160 28 L 160 72 L 96 72 L 96 110 L 266 110 L 266 22"
+                      fill="none" stroke="#0288D1" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M 34 118 L 34 28 L 160 28 L 160 72 L 96 72 L 96 110 L 266 110 L 266 22"
+                      fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="6 6" />
+
+                <!-- Paraderos -->
+                <circle cx="34" cy="112" r="5.5" fill="#2E7D32" stroke="#FFF" stroke-width="2" />
+                <circle cx="160" cy="28" r="5.5" fill="#2E7D32" stroke="#FFF" stroke-width="2" />
+                <circle cx="266" cy="24" r="5.5" fill="#2E7D32" stroke="#FFF" stroke-width="2" />
+
+                <!-- Bus activo -->
+                <g id="chofer-bus-pin" transform="translate(96, 72)">
+                  <circle r="12" fill="rgba(0,176,255,0.28)" />
+                  <circle r="7.5" fill="#00B0FF" stroke="#002F4B" stroke-width="2.5" />
+                </g>
+              </svg>
+            </div>
+
+            <!-- Botones de acción rápida en ruta -->
+            <div class="route-controls">
+              <button class="round-btn" onclick="openSheet('sheet-info-chofer')" aria-label="Información de ruta">
+                <span class="sym">i</span>
+                <small>Info</small>
+              </button>
+              <button class="round-btn accent" onclick="avanzarTramo()" aria-label="Avanzar tramo">
+                <span class="sym">→</span>
+                <small>Avanzar</small>
+              </button>
+              <button class="round-btn" onclick="openSheet('sheet-solicitudes')" aria-label="Próxima parada">
+                <span class="sym">&gt;</span>
+                <small>Paradas</small>
+              </button>
+            </div>
+          </div>
+
+          <!-- Mapa 2: Ruta Disponible -->
+          <div class="card">
+            <div class="row-between">
+              <h2 class="card-title">Ruta Disponible</h2>
+              <button class="text-link" onclick="openSheet('sheet-desvio')">Usar desvío</button>
+            </div>
+
+            <div class="map-box clickable" onclick="openSheet('sheet-desvio')" role="button" tabindex="0">
+              <svg viewBox="0 0 300 78" class="map-svg" aria-label="Mapa de Ruta Disponible">
+                <rect x="0" y="0" width="300" height="78" fill="#E8F5E9" />
+                <rect x="10" y="10" width="122" height="58" rx="8" fill="#C8E6C9" />
+                <rect x="192" y="10" width="98" height="28" rx="8" fill="#C8E6C9" />
+                <path d="M 30 64 L 30 22 L 165 22 L 165 54 L 274 54"
+                      fill="none" stroke="#2E7D32" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M 30 64 L 30 22 L 165 22 L 165 54 L 274 54"
+                      fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="5 5" />
+                <text x="176" y="25" fill="#01579B" font-size="10.5" font-weight="800">Vía Verde • -4 min</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab bar inferior de la app -->
+        <nav class="tab-bar" aria-label="Navegación Chofer">
+          <button class="tab-item active" onclick="showToast('Ruta principal activa')">
+            <span class="t-ico">🏠</span><span>Inicio</span>
+          </button>
+          <button class="tab-item" onclick="openSheet('sheet-solicitudes')">
+            <span class="t-ico">📍</span><span>Paradas</span>
+          </button>
+          <button class="tab-item" onclick="openSheet('sheet-info-chofer')">
+            <span class="t-ico">💲</span><span>Tarifas</span>
+          </button>
+          <button class="tab-item" onclick="openSheet('sheet-perfiles')">
+            <span class="t-ico">👤</span><span>Perfil</span>
+          </button>
+        </nav>
+      </section>
+
+      <!-- =========================================================
+           VISTA 2: PASAJERO (Usuario 0743)
+           ========================================================= -->
+      <section id="view-pasajero" class="app-screen" aria-label="Vista Pasajero">
+        <header class="app-header">
+          <div class="header-left">
+            <div class="avatar-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="8" r="4"></circle>
+                <path d="M5 20c1.5-4 12.5-4 14 0"></path>
+              </svg>
+            </div>
+            <div>
+              <h1 class="app-title">Usuario 0743</h1>
+              <span class="live-badge" id="eco-header-pill">🌱 240 pts • 4.8 kg CO₂</span>
+            </div>
+          </div>
+
+          <button class="role-pill" onclick="openSheet('sheet-perfiles')" aria-label="Cambiar perfil de usuario">
+            <span>Pasajero</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M6 9l6 6 6-6"/>
+            </svg>
+          </button>
+        </header>
+
+        <div class="screen-scroll">
+          <!-- Buscador de destino -->
+          <div class="search-field">
+            <span aria-hidden="true">🔍</span>
+            <input type="text" id="destino-input" value="Av. La Marina — San Miguel" aria-label="Destino" onchange="actualizarDestino(this.value)" />
+            <button class="btn-celeste-sm" onclick="openSheet('sheet-canje')">Canjear</button>
+          </div>
+
+          <!-- Switch de Seguimiento de Ruta IA -->
+          <div class="tracking-card">
+            <div>
+              <strong>Seguimiento de ruta IA</strong>
+              <small id="tracking-desc">Activo • Calculando ahorro de CO₂</small>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked onchange="toggleTracking(this.checked)" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <!-- Mapa A -> B -->
+          <div class="card">
+            <div class="map-box">
+              <svg viewBox="0 0 300 132" class="map-svg" aria-label="Ruta desde punto A hasta punto B">
+                <rect x="0" y="0" width="300" height="132" fill="#E8F5E9" />
+                <g stroke="#C8E6C9" stroke-width="1.2">
+                  <line x1="35" y1="0" x2="35" y2="132" />
+                  <line x1="75" y1="0" x2="75" y2="132" />
+                  <line x1="115" y1="0" x2="115" y2="132" />
+                  <line x1="155" y1="0" x2="155" y2="132" />
+                  <line x1="195" y1="0" x2="195" y2="132" />
+                  <line x1="235" y1="0" x2="235" y2="132" />
+                  <line x1="275" y1="0" x2="275" y2="132" />
+                  <line x1="0" y1="24" x2="300" y2="24" />
+                  <line x1="0" y1="48" x2="300" y2="48" />
+                  <line x1="0" y1="72" x2="300" y2="72" />
+                  <line x1="0" y1="96" x2="300" y2="96" />
+                  <line x1="0" y1="120" x2="300" y2="120" />
+                </g>
+
+                <!-- Ruta escalonada A -> B -->
+                <path d="M 48 112 L 48 88 L 105 88 L 105 64 L 145 64 L 145 88 L 210 88 L 210 42 L 256 42"
+                      fill="none" stroke="#0288D1" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+
+                <!-- Punto A -->
+                <circle cx="48" cy="112" r="10" fill="#2E7D32" />
+                <text x="48" y="116" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800">A</text>
+
+                <!-- Punto B -->
+                <circle cx="256" cy="42" r="10" fill="#00B0FF" stroke="#002F4B" stroke-width="1.5" />
+                <text x="256" y="46" text-anchor="middle" fill="#002F4B" font-size="11" font-weight="800">B</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Lista de Buses Disponibles -->
+          <div class="card">
+            <div class="row-between">
+              <h2 class="card-title">Buses Disponibles</h2>
+              <span class="muted-xs">Toca para abordar</span>
+            </div>
+
+            <div class="bus-stack">
+              <button class="bus-row" onclick="abordarBus('7AB7', 'Costa Verde', 1.4, 60)">
+                <span class="bus-emoji">🚌</span>
+                <span class="plate-tag">7AB7</span>
+                <div class="bus-details">
+                  <strong>2 min • Costa Verde</strong>
+                  <span class="co2-gain">-1.4 kg CO₂ • +60 pts</span>
+                </div>
+                <span class="chev">›</span>
+              </button>
+
+              <button class="bus-row" onclick="abordarBus('A743', 'Av. Brasil', 1.1, 50)">
+                <span class="bus-emoji">🚐</span>
+                <span class="plate-tag">A743</span>
+                <div class="bus-details">
+                  <strong>5 min • Av. Brasil</strong>
+                  <span class="co2-gain">-1.1 kg CO₂ • +50 pts</span>
+                </div>
+                <span class="chev">›</span>
+              </button>
+
+              <button class="bus-row" onclick="abordarBus('ZLA3', 'Expreso Eco', 1.6, 75)">
+                <span class="bus-emoji">🚌</span>
+                <span class="plate-tag">ZLA3</span>
+                <div class="bus-details">
+                  <strong>7 min • Expreso Eco</strong>
+                  <span class="co2-gain">-1.6 kg CO₂ • +75 pts</span>
+                </div>
+                <span class="chev">›</span>
+              </button>
+
+              <button class="bus-row" onclick="abordarBus('JKL', 'Circuito Playas', 0.9, 40)">
+                <span class="bus-emoji">🚐</span>
+                <span class="plate-tag">JKL</span>
+                <div class="bus-details">
+                  <strong>10 min • Circuito Playas</strong>
+                  <span class="co2-gain">-0.9 kg CO₂ • +40 pts</span>
+                </div>
+                <span class="chev">›</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <nav class="tab-bar" aria-label="Navegación Pasajero">
+          <button class="tab-item active" onclick="showToast('Mapa de ruta A → B')">
+            <span class="t-ico">🗺️</span><span>Mapa</span>
+          </button>
+          <button class="tab-item" onclick="showToast('4 unidades ecológicas en camino')">
+            <span class="t-ico">🚌</span><span>Buses</span>
+          </button>
+          <button class="tab-item" onclick="openSheet('sheet-canje')">
+            <span class="t-ico">🎁</span><span>Canjear</span>
+          </button>
+          <button class="tab-item" onclick="openSheet('sheet-perfiles')">
+            <span class="t-ico">👤</span><span>Perfil</span>
+          </button>
+        </nav>
+      </section>
+
+      <!-- =========================================================
+           VISTA 3: ADULTOS MAYORES CON POCA MOVILIDAD
+           ========================================================= -->
+      <section id="view-accesible" class="app-screen senior-mode" aria-label="Vista Adultos Mayores">
+        <header class="app-header">
+          <div>
+            <h1 class="app-title senior-h1">Paraderos Accesibles</h1>
+            <span class="live-badge">Lectura fácil • Asistencia por voz</span>
+          </div>
+
+          <button class="role-pill" onclick="openSheet('sheet-perfiles')" aria-label="Cambiar perfil de usuario">
+            <span>Accesible</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M6 9l6 6 6-6"/>
+            </svg>
+          </button>
+        </header>
+
+        <div class="screen-scroll">
+          <!-- Botón grande de Asistente de Voz IA -->
+          <button class="voice-banner-btn" onclick="openSheet('sheet-voz')">
+            <span class="mic-circle">🎙️</span>
+            <div class="voice-banner-txt">
+              <strong>Asistente de Voz IA</strong>
+              <small>Toca aquí para escuchar o preguntar</small>
+            </div>
+          </button>
+
+          <!-- Mapa despejado con Estaciones A, B y C -->
+          <div class="card">
+            <div class="map-box">
+              <svg viewBox="0 0 300 138" class="map-svg" aria-label="Mapa simplificado de estaciones A, B y C">
+                <rect x="0" y="0" width="300" height="138" fill="#E8F5E9" />
+                <line x1="78" y1="0" x2="78" y2="138" stroke="#FFFFFF" stroke-width="16" />
+                <line x1="216" y1="0" x2="216" y2="138" stroke="#FFFFFF" stroke-width="16" />
+                <line x1="0" y1="70" x2="300" y2="70" stroke="#FFFFFF" stroke-width="16" />
+
+                <path d="M 78 108 L 78 40 L 216 40 L 216 112"
+                      fill="none" stroke="#0288D1" stroke-width="5" stroke-dasharray="8 5" />
+
+                <!-- A: Silla de Ruedas -->
+                <g class="map-pin" onclick="elegirEstacion('A')">
+                  <rect x="52" y="16" width="52" height="28" rx="8" fill="#2E7D32" />
+                  <text x="78" y="35" text-anchor="middle" fill="#FFF" font-size="14" font-weight="800">♿ A</text>
+                  <circle cx="78" cy="108" r="15" fill="#00B0FF" stroke="#002F4B" stroke-width="2.5" />
+                  <text x="78" y="113" text-anchor="middle" fill="#002F4B" font-size="15" font-weight="800">A</text>
+                </g>
+
+                <!-- B: Muletas -->
+                <g class="map-pin" onclick="elegirEstacion('B')">
+                  <rect x="190" y="10" width="52" height="28" rx="8" fill="#0288D1" />
+                  <text x="216" y="29" text-anchor="middle" fill="#FFF" font-size="14" font-weight="800">🦯 B</text>
+                  <circle cx="216" cy="66" r="15" fill="#00B0FF" stroke="#002F4B" stroke-width="2.5" />
+                  <text x="216" y="71" text-anchor="middle" fill="#002F4B" font-size="15" font-weight="800">B</text>
+                </g>
+
+                <!-- C: Señales -->
+                <g class="map-pin" onclick="elegirEstacion('C')">
+                  <circle cx="216" cy="114" r="15" fill="#00B0FF" stroke="#002F4B" stroke-width="2.5" />
+                  <text x="216" y="119" text-anchor="middle" fill="#002F4B" font-size="15" font-weight="800">C</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Lista grande de Estaciones -->
+          <div class="card">
+            <h2 class="senior-section-title">Estaciones :</h2>
+
+            <button class="senior-station-item" id="btn-est-A" onclick="elegirEstacion('A')">
+              <span class="s-dot">•</span>
+              <span class="s-name">Silla de Ruedas : <strong>A</strong></span>
+              <span class="s-badge">Rampa</span>
+            </button>
+
+            <button class="senior-station-item" id="btn-est-B" onclick="elegirEstacion('B')">
+              <span class="s-dot">•</span>
+              <span class="s-name">Muletas : <strong>B</strong></span>
+              <span class="s-badge">Asiento</span>
+            </button>
+
+            <button class="senior-station-item" id="btn-est-C" onclick="elegirEstacion('C')">
+              <span class="s-dot">•</span>
+              <span class="s-name">Señales : <strong>C</strong></span>
+              <span class="s-badge">Audio</span>
+            </button>
+          </div>
+
+          <!-- Alcancía Virtual Opcional -->
+          <div class="card card-alcancia">
+            <div>
+              <strong class="alcancia-title">🐷 Alcancía Virtual</strong>
+              <p class="alcancia-desc">Apoya nuevos accesos y rampas (opcional).</p>
+            </div>
+            <div class="alcancia-btns">
+              <button class="btn-senior-celeste" onclick="openSheet('sheet-alcancia')">Donar</button>
+              <button class="btn-senior-outline" onclick="showToast('Donación omitida')">Omitir</button>
+            </div>
+          </div>
+        </div>
+
+        <nav class="tab-bar senior-tab-bar" aria-label="Navegación Adulto Mayor">
+          <button class="tab-item active" onclick="showToast('Inicio: Paraderos Accesibles')">
+            <span class="t-ico">🏠</span><span>Inicio</span>
+          </button>
+          <button class="tab-item" onclick="openSheet('sheet-voz')">
+            <span class="t-ico">🎙️</span><span>Voz IA</span>
+          </button>
+          <button class="tab-item" onclick="openSheet('sheet-perfiles')">
+            <span class="t-ico">👤</span><span>Perfil</span>
+          </button>
+        </nav>
+      </section>
+
+      <!-- Barra de inicio táctil móvil -->
+      <div class="home-indicator-bar" aria-hidden="true">
+        <span></span>
+      </div>
+
+      <!-- =========================================================
+           BOTTOM SHEETS NATIVOS DENTRO DE LA APP (INTERACCIONES IA)
+           ========================================================= -->
+      <div id="sheet-overlay" class="sheet-overlay hidden" onclick="closeSheetOnBg(event)">
+        <!-- Selector de Perfil / Rol (Como cambiar de cuenta en una app real) -->
+        <div id="sheet-perfiles" class="bottom-sheet hidden" role="dialog" aria-modal="true">
+          <div class="sheet-handle"></div>
+          <div class="sheet-top">
+            <h3>Cambiar perfil en Ruta Verde</h3>
+            <button class="sheet-close" onclick="closeAllSheets()">✕</button>
+          </div>
+          <p class="sheet-sub">Selecciona el modo de uso de la aplicación:</p>
+
+          <div class="profile-options">
+            <button class="profile-opt active" data-target="view-chofer" onclick="switchScreen('view-chofer')">
+              <span class="p-ico">🚍</span>
+              <div>
+                <strong>Pablo - Chofer</strong>
+                <small>Gestión de ruta, cámara IA y aforo</small>
+              </div>
+              <span class="check-mark">✓</span>
+            </button>
+
+            <button class="profile-opt" data-target="view-pasajero" onclick="switchScreen('view-pasajero')">
+              <span class="p-ico">🌱</span>
+              <div>
+                <strong>Usuario 0743 (Pasajero)</strong>
+                <small>Rutas A → B, buses y ahorro de CO₂</small>
+              </div>
+              <span class="check-mark">✓</span>
+            </button>
+
+            <button class="profile-opt" data-target="view-accesible" onclick="switchScreen('view-accesible')">
+              <span class="p-ico">♿</span>
+              <div>
+                <strong>Paraderos Accesibles</strong>
+                <small>Adultos mayores, Voz IA y Alcancía</small>
+              </div>
+              <span class="check-mark">✓</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sheet Chofer: Solicitudes IA -->
+        <div id="sheet-solicitudes" class="bottom-sheet hidden" role="dialog" aria-modal="true">
+          <div class="sheet-handle"></div>
+          <div class="sheet-top">
+            <h3>🎥 Solicitudes Cámara IA</h3>
+            <button class="sheet-close" onclick="closeAllSheets()">✕</button>
+          </div>
+          <p class="sheet-sub">Confirma o ignora las paradas detectadas por las cámaras:</p>
+          <div class="sheet-list">
+            <div class="list-card">
+              <div>
+                <strong>Paradero 3 — Av. Universitaria</strong>
+                <small>2 pasajeros • 1 silla de ruedas</small>
+              </div>
+              <button class="btn-celeste-sm" onclick="aprobarParada(this, 'P-03')">Confirmar</button>
+            </div>
+            <div class="list-card">
+              <div>
+                <strong>Paradero 4 — Plaza San Miguel</strong>
+                <small>3 pasajeros solicitan bajada</small>
+              </div>
+              <button class="btn-celeste-sm" onclick="aprobarParada(this, 'P-04')">Confirmar</button>
+            </div>
+            <div class="list-card">
+              <div>
+                <strong>Paradero 5 — Parque Leyendas</strong>
+                <small>1 pasajero esperando</small>
+              </div>
+              <button class="btn-celeste-sm" onclick="aprobarParada(this, 'P-05')">Confirmar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sheet Chofer: Info Ruta -->
+        <div id="sheet-info-chofer" class="bottom-sheet hidden" role="dialog" aria-modal="true">
+          <div class="sheet-handle"></div>
+          <div class="sheet-top">
+            <h3>ℹ️ Resumen de Turno</h3>
+            <button class="sheet-close" onclick="closeAllSheets()">✕</button>
+          </div>
+          <div class="info-box-list">
+            <p><strong>Corredor:</strong> Ruta Verde — Costa & La Marina</p>
+            <p><strong>Pasajeros hoy:</strong> 24 ingresos / 6 salidas</p>
+            <p><strong>Tarifa integrada:</strong> S/ 2.50 (General) • S/ 1.25 (Medio)</p>
+          </div>
+          <button class="btn-full-celeste" onclick="closeAllSheets()">Listo</button>
+        </div>
+
+        <!-- Sheet Chofer: Desvío Ruta Disponible -->
+        <div id="sheet-desvio" class="bottom-sheet hidden" role="dialog" aria-modal="true">
+          <div class="sheet-handle"></div>
+          <div class="sheet-top">
+            <h3>🛣️ Ruta Disponible</h3>
+            <button class="sheet-close" onclick="closeAllSheets()">✕</button>
+          </div>
+          <p class="sheet-sub">Tráfico ligero detectado adelante. ¿Deseas tomar la vía verde alterna y ahorrar 4 minutos?</p>
+          <div class="two-cols">
+            <button class="btn-outline" onclick="closeAllSheets()">Mantener</button>
+            <button class="btn-full-celeste" onclick="confirmarDesvio()">Activar desvío</button>
+          </div>
+        </div>
+
+        <!-- Sheet Pasajero: Canjear Eco-Puntos -->
+        <div id="sheet-canje" class="bottom-sheet hidden" role="dialog" aria-modal="true">
+          <div class="sheet-handle"></div>
+          <div class="sheet-top">
+            <h3>🎁 Canjear Eco-Puntos</h3>
+            <button class="sheet-close" onclick="closeAllSheets()">✕</button>
+          </div>
+          <p class="sheet-sub">Disponibles: <strong id="sheet-pts-val">240 puntos</strong> por ahorro de CO₂.</p>
+          <div class="sheet-list">
+            <div class="list-card">
+              <div>
+                <strong>1 Viaje Gratis Ruta Verde</strong>
+                <small>100 Eco-Puntos</small>
+              </div>
+              <button class="btn-celeste-sm" onclick="canjear(100, '1 Viaje Gratis')">Canjear</button>
+            </div>
+            <div class="list-card">
+              <div>
+                <strong>Vale S/ 10 Tiendas Aliadas</strong>
+                <small>150 Eco-Puntos</small>
+              </div>
+              <button class="btn-celeste-sm" onclick="canjear(150, 'Vale S/ 10')">Canjear</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sheet Adulto Mayor: Voz IA -->
+        <div id="sheet-voz" class="bottom-sheet senior-sheet hidden" role="dialog" aria-modal="true">
+          <div class="sheet-handle"></div>
+          <div class="sheet-top">
+            <h3>🎙️ Asistente de Voz IA</h3>
+            <button class="sheet-close" onclick="closeAllSheets()">✕</button>
+          </div>
+          <div class="equalizer" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <p class="voice-bubble" id="voice-reply">"Hola, ¿a qué estación accesible deseas ir hoy?"</p>
+          <div class="voice-choices">
+            <button class="voice-choice-btn" onclick="hablarEstacion('A')">♿ Ir a Silla de Ruedas (A)</button>
+            <button class="voice-choice-btn" onclick="hablarEstacion('B')">🦯 Ir a Muletas (B)</button>
+            <button class="voice-choice-btn" onclick="hablarEstacion('C')">🔊 Activar Señales (C)</button>
+          </div>
+        </div>
+
+        <!-- Sheet Adulto Mayor: Alcancía Virtual -->
+        <div id="sheet-alcancia" class="bottom-sheet senior-sheet hidden" role="dialog" aria-modal="true">
+          <div class="sheet-handle"></div>
+          <div class="sheet-top">
+            <h3>🐷 Alcancía Virtual</h3>
+            <button class="sheet-close" onclick="closeAllSheets()">✕</button>
+          </div>
+          <p class="voice-bubble">Tu aporte voluntario ayuda a reparar rampas y accesos. Total acumulado: <strong id="alcancia-monto">S/ 142.50</strong>.</p>
+          <div class="donate-options">
+            <button class="donate-chip" onclick="aportar(0.5)">S/ 0.50</button>
+            <button class="donate-chip" onclick="aportar(1.0)">S/ 1.00</button>
+            <button class="donate-chip" onclick="aportar(2.0)">S/ 2.00</button>
+          </div>
+          <button class="btn-outline-full" onclick="closeAllSheets()">Omitir por ahora</button>
+        </div>
+      </div>
+
+      <!-- Notificación interna tipo app móvil -->
+      <div id="app-toast" class="app-toast" role="status" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
